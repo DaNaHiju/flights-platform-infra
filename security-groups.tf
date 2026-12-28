@@ -94,6 +94,7 @@ resource "aws_security_group_rule" "nodes_self_all" {
 # block is acceptable, since egress traffic (pulling images, calling AWS APIs,
 # etc.) has no fixed, enumerable destination security group to scope to.
 
+#trivy:ignore:AWS-0104
 resource "aws_security_group_rule" "cluster_egress_all" {
   description = "Allow all outbound traffic from the control plane (intentional use of CIDR)"
   type        = "egress"
@@ -105,6 +106,7 @@ resource "aws_security_group_rule" "cluster_egress_all" {
   security_group_id = aws_security_group.cluster.id
 }
 
+#trivy:ignore:AWS-0104
 resource "aws_security_group_rule" "nodes_egress_all" {
   description = "Allow all outbound traffic from worker nodes (intentional use of CIDR)"
   type        = "egress"

@@ -53,6 +53,13 @@ resource "aws_iam_role_policy_attachment" "eks_ecr_readonly" {
 
 # ── EKS Cluster ───────────────────────────────────────────────────────────────
 
+# Accepted for a short-lived, single-operator environment:
+#   AWS-0039: no customer-managed KMS key for Secrets. EKS already envelope-encrypts
+#             API data with an AWS-owned key since Kubernetes 1.28.
+#   AWS-0040: the public endpoint is on, restricted to public_access_cidrs. A
+#             private-only endpoint would need a VPN or a bastion host.
+#trivy:ignore:AWS-0039
+#trivy:ignore:AWS-0040
 resource "aws_eks_cluster" "main" {
   name     = local.cluster_name
   role_arn = aws_iam_role.eks_cluster.arn

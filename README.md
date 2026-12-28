@@ -1,6 +1,32 @@
 # flights-platform-infra
 
-Terraform for the `flights-platform` EKS environment (region `eu-north-1`). GitOps content (Helm charts, ArgoCD) lives in `flights-platform-manifests`; application code in `flights-platform`.
+[![Validate](https://github.com/DaNaHiju/flights-platform-infra/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/DaNaHiju/flights-platform-infra/actions/workflows/validate.yml)
+
+Part of **Brisa**, a flight-search platform on Kubernetes. Start with the [app repo README](https://github.com/danahiju/flights-platform) for the overview, screenshots and architecture.
+
+Terraform for the `flights-platform` EKS environment (region `eu-north-1`). GitOps content (Helm charts, ArgoCD) lives in [flights-platform-manifests](https://github.com/danahiju/flights-platform-manifests); application code in [flights-platform](https://github.com/danahiju/flights-platform).
+
+> **Status:** applied on 2026-11-17, evidence captured, then destroyed the same day to stop the hourly cost. The running environment is a k3s homelab. See the [evidence](docs/evidence/README.md), the [teardown runbook](DESTROY.md) and the [relaunch checklist](#relaunching-eks).
+
+![ArgoCD on EKS with every Application Synced and Healthy](docs/evidence/argocd-apps-1.png)
+
+```mermaid
+flowchart LR
+    user["User"] --> alb["ALB"]
+    subgraph vpc["VPC, 2 AZs"]
+        subgraph public["Public subnets"]
+            alb
+            nat["NAT gateway"]
+        end
+        subgraph private["Private subnets"]
+            nodes["EKS node groups<br/>system / app"]
+        end
+    end
+    alb --> nodes
+    nodes --> nat --> internet["Internet<br/>(flight provider)"]
+    nodes -- "Pod Identity" --> sm["Secrets Manager"]
+    ecr["ECR"] -- "image pull" --> nodes
+```
 
 Remote state: S3 `flights-tfstate-565923528020` + DynamoDB `flights-tf-locks`, created by [`bootstrap/`](bootstrap/README.md) (local state, never touched by the root config).
 
@@ -17,6 +43,10 @@ Remote state: S3 `flights-tfstate-565923528020` + DynamoDB `flights-tf-locks`, c
 | `github-ci.tf` | IAM user `github-ecr-push` (ECR push to the 3 repositories only, no console) |
 
 Nothing here creates a load balancer: the ALB is created at runtime by the AWS Load Balancer Controller from an Ingress in the manifests repo. See [DESTROY.md](DESTROY.md) for why that matters at teardown.
+
+## Checks
+
+`.github/workflows/validate.yml` runs on every PR and on `main`: gitleaks over the full history, `terraform fmt`, `terraform validate` and a Trivy misconfiguration scan (HIGH and CRITICAL fail). It has no AWS credentials. Findings that are accepted on purpose carry a `#trivy:ignore` next to the resource, with the reason.
 
 ## Usage
 

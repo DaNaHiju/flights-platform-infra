@@ -1,5 +1,7 @@
 # ── ECR repositories (one per service image) ────────────────────────────────
 
+# Accepted: tags are mutable for the reason given below.
+#trivy:ignore:AWS-0031
 resource "aws_ecr_repository" "services" {
   for_each = toset(var.ecr_repositories)
 

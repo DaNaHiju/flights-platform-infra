@@ -24,6 +24,8 @@ resource "aws_s3_bucket_versioning" "tfstate" {
   }
 }
 
+# Accepted: SSE-S3 already encrypts the state; a customer-managed KMS key costs $1/month.
+#trivy:ignore:AWS-0132
 resource "aws_s3_bucket_server_side_encryption_configuration" "tfstate" {
   bucket = aws_s3_bucket.tfstate.id
 
