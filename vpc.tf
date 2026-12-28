@@ -17,6 +17,9 @@ resource "aws_internet_gateway" "main" {
 
 # ── Public Subnets ────────────────────────────────────────────────────────────
 
+# Accepted: these subnets only hold the NAT gateway and the ALB. Nodes run in the
+# private subnets.
+#trivy:ignore:AWS-0164
 resource "aws_subnet" "public" {
   count = length(local.public_subnets)
 
